@@ -9,10 +9,9 @@ export default function Doctors() {
   const [showModal, setShowModal] = useState(false);
   const [editingDoctor, setEditingDoctor] = useState(null);
   const [form, setForm] = useState({
-    name: "",
+    full_name: "",
     specialty: "",
-    phone: "",
-    email: "",
+    active: true,
   });
 
   const loadDoctors = async () => {
@@ -20,7 +19,7 @@ export default function Doctors() {
       const res = await api.get("/doctors");
       setDoctors(res.data);
     } catch (error) {
-      console.error("Error cargando doctores", error);
+      console.error(error);
     }
   };
 
@@ -30,17 +29,20 @@ export default function Doctors() {
 
   const openCreate = () => {
     setEditingDoctor(null);
-    setForm({ name: "", specialty: "", phone: "", email: "" });
+    setForm({
+      full_name: "",
+      specialty: "",
+      active: true,
+    });
     setShowModal(true);
   };
 
   const openEdit = (doctor) => {
     setEditingDoctor(doctor);
     setForm({
-      name: doctor.name || "",
+      full_name: doctor.full_name || "",
       specialty: doctor.specialty || "",
-      phone: doctor.phone || "",
-      email: doctor.email || "",
+      active: doctor.active === "Sí" ? true : doctor.active,
     });
     setShowModal(true);
   };
@@ -58,7 +60,7 @@ export default function Doctors() {
       setShowModal(false);
       loadDoctors();
     } catch (error) {
-      console.error("Error guardando doctor", error);
+      console.error(error);
     }
   };
 
@@ -69,30 +71,34 @@ export default function Doctors() {
       await api.delete(`/doctors/${id}`);
       loadDoctors();
     } catch (error) {
-      console.error("Error eliminando doctor", error);
+      console.error(error);
     }
   };
 
   const columns = [
     { key: "id", label: "ID" },
-    { key: "name", label: "Nombre" },
+    { key: "full_name", label: "Nombre completo" },
     { key: "specialty", label: "Especialidad" },
-    { key: "phone", label: "Teléfono" },
-    { key: "email", label: "Correo" },
+    { key: "active", label: "Activo" },
   ];
+
+  const doctorsTable = doctors.map((doctor) => ({
+    ...doctor,
+    active: doctor.active ? "Sí" : "No",
+  }));
 
   return (
     <div>
       <PageHeader
         title="Doctores"
-        subtitle="Administra los doctores registrados en el sistema"
+        subtitle="Administra los doctores registrados"
         buttonText="Nuevo doctor"
         onClick={openCreate}
       />
 
       <DataTable
         columns={columns}
-        data={doctors}
+        data={doctorsTable}
         actions={(row) => (
           <div className="table-actions">
             <button className="edit-btn" onClick={() => openEdit(row)}>
@@ -112,11 +118,13 @@ export default function Doctors() {
         >
           <form className="modal-form" onSubmit={saveDoctor}>
             <div className="form-group">
-              <label>Nombre</label>
+              <label>Nombre completo</label>
               <input
                 type="text"
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                value={form.full_name}
+                onChange={(e) =>
+                  setForm({ ...form, full_name: e.target.value })
+                }
                 required
               />
             </div>
@@ -134,21 +142,16 @@ export default function Doctors() {
             </div>
 
             <div className="form-group">
-              <label>Teléfono</label>
-              <input
-                type="text"
-                value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              />
-            </div>
-
-            <div className="form-group">
-              <label>Correo</label>
-              <input
-                type="email"
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-              />
+              <label>Activo</label>
+              <select
+                value={form.active ? "true" : "false"}
+                onChange={(e) =>
+                  setForm({ ...form, active: e.target.value === "true" })
+                }
+              >
+                <option value="true">Sí</option>
+                <option value="false">No</option>
+              </select>
             </div>
 
             <button className="primary-btn full-btn" type="submit">

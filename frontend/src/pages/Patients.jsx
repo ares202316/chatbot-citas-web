@@ -15,16 +15,17 @@ export default function Patients() {
 
   const columns = [
     { key: "id", label: "ID" },
-    { key: "name", label: "Nombre" },
-    { key: "phone", label: "Teléfono" },
-    { key: "email", label: "Correo" },
+    { key: "wa_id", label: "WhatsApp" },
+    { key: "full_name", label: "Nombre completo" },
+    { key: "identity_number", label: "Identidad" },
+    { key: "created_at", label: "Creado" },
   ];
 
   return (
     <div>
       <PageHeader
         title="Pacientes"
-        subtitle="Listado general de pacientes registrados"
+        subtitle="Listado de pacientes registrados por el chatbot"
       />
       <DataTable columns={columns} data={patients} />
     </div>

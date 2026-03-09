@@ -10,17 +10,27 @@ export default function Login() {
   });
   const [error, setError] = useState("");
 
-  const handleLogin = async (e) => {
-    e.preventDefault();
-    setError("");
+const handleLogin = async (e)=>{
 
-    try {
-      await api.post("/login", form);
-      navigate("/dashboard");
-    } catch (err) {
-      setError("Usuario o contraseña incorrectos");
-    }
-  };
+e.preventDefault()
+
+setError("")
+
+try{
+
+const res = await api.post("/login",form)
+
+localStorage.setItem("user",JSON.stringify(res.data.user))
+
+navigate("/dashboard")
+
+}catch{
+
+setError("Usuario o contraseña incorrectos")
+
+}
+
+}
 
   return (
     <div className="login-page">

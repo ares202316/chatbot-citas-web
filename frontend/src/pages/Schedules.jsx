@@ -11,9 +11,9 @@ export default function Schedules() {
   const [editingSchedule, setEditingSchedule] = useState(null);
   const [form, setForm] = useState({
     doctor_id: "",
-    day_of_week: "",
-    start_time: "",
-    end_time: "",
+    slot_date: "",
+    slot_time: "",
+    status: "FREE",
   });
 
   const loadSchedules = async () => {
@@ -43,9 +43,9 @@ export default function Schedules() {
     setEditingSchedule(null);
     setForm({
       doctor_id: "",
-      day_of_week: "",
-      start_time: "",
-      end_time: "",
+      slot_date: "",
+      slot_time: "",
+      status: "FREE",
     });
     setShowModal(true);
   };
@@ -54,9 +54,9 @@ export default function Schedules() {
     setEditingSchedule(schedule);
     setForm({
       doctor_id: schedule.doctor_id || "",
-      day_of_week: schedule.day_of_week || "",
-      start_time: schedule.start_time || "",
-      end_time: schedule.end_time || "",
+      slot_date: schedule.slot_date || "",
+      slot_time: schedule.slot_time || "",
+      status: schedule.status || "FREE",
     });
     setShowModal(true);
   };
@@ -92,16 +92,16 @@ export default function Schedules() {
   const columns = [
     { key: "id", label: "ID" },
     { key: "doctor_name", label: "Doctor" },
-    { key: "day_of_week", label: "Día" },
-    { key: "start_time", label: "Hora inicio" },
-    { key: "end_time", label: "Hora fin" },
+    { key: "slot_date", label: "Fecha" },
+    { key: "slot_time", label: "Hora" },
+    { key: "status", label: "Estado" },
   ];
 
   return (
     <div>
       <PageHeader
         title="Horarios"
-        subtitle="Administra los horarios disponibles de los doctores"
+        subtitle="Administra los horarios de los doctores"
         buttonText="Nuevo horario"
         onClick={openCreate}
       />
@@ -139,54 +139,48 @@ export default function Schedules() {
                 <option value="">Seleccione</option>
                 {doctors.map((doctor) => (
                   <option key={doctor.id} value={doctor.id}>
-                    {doctor.name}
+                    {doctor.full_name}
                   </option>
                 ))}
               </select>
             </div>
 
             <div className="form-group">
-              <label>Día</label>
+              <label>Fecha</label>
+              <input
+                type="date"
+                value={form.slot_date}
+                onChange={(e) =>
+                  setForm({ ...form, slot_date: e.target.value })
+                }
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Hora</label>
+              <input
+                type="time"
+                value={form.slot_time}
+                onChange={(e) =>
+                  setForm({ ...form, slot_time: e.target.value })
+                }
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Estado</label>
               <select
-                value={form.day_of_week}
+                value={form.status}
                 onChange={(e) =>
-                  setForm({ ...form, day_of_week: e.target.value })
+                  setForm({ ...form, status: e.target.value })
                 }
-                required
               >
-                <option value="">Seleccione</option>
-                <option value="Lunes">Lunes</option>
-                <option value="Martes">Martes</option>
-                <option value="Miércoles">Miércoles</option>
-                <option value="Jueves">Jueves</option>
-                <option value="Viernes">Viernes</option>
-                <option value="Sábado">Sábado</option>
-                <option value="Domingo">Domingo</option>
+                <option value="FREE">FREE</option>
+                <option value="BOOKED">BOOKED</option>
+                <option value="CANCELLED">CANCELLED</option>
               </select>
-            </div>
-
-            <div className="form-group">
-              <label>Hora inicio</label>
-              <input
-                type="time"
-                value={form.start_time}
-                onChange={(e) =>
-                  setForm({ ...form, start_time: e.target.value })
-                }
-                required
-              />
-            </div>
-
-            <div className="form-group">
-              <label>Hora fin</label>
-              <input
-                type="time"
-                value={form.end_time}
-                onChange={(e) =>
-                  setForm({ ...form, end_time: e.target.value })
-                }
-                required
-              />
             </div>
 
             <button className="primary-btn full-btn" type="submit">
